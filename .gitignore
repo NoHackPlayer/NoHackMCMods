@@ -1,0 +1,12 @@
+# Windows & macOS OS junk
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+desktop.ini
+.DS_Store
+
+# Temp & backup files
+*.tmp
+*.bak
+*.adminbak
+*.log

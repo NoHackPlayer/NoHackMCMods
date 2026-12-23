@@ -1,0 +1,8 @@
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.md text eol=lf
+
+# Pre-configured Git LFS rules for large (>50MB) mod jars
+*Cobblemon*.jar filter=lfs diff=lfs merge=lfs -text
+*enderscape*.jar filter=lfs diff=lfs merge=lfs -text
+*TaCZ*.jar filter=lfs diff=lfs merge=lfs -text
