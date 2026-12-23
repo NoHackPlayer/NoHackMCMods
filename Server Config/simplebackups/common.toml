@@ -1,0 +1,23 @@
+# SimpleBackups 設定（NoHackMC）
+# 複製去 server 嘅 config/simplebackups/common.toml
+# 每日 00:00 由 nohack-backup-scheduler 觸發備份，呢度嘅 timer 拉到最大，唔好俾佢自己定時備份。
+
+enabled = true
+backupType = "FULL_BACKUPS"
+saveAll = true
+# 只保留最新 3 份（3 日），新備份完成後舊嘅會自動刪除
+backupChainsToKeep = 3
+# 32767 分鐘 ≈ 22.7 日，實際上唔會自己觸發；每日 00:00 由 scheduler 觸發
+timer = 32767
+compressionLevel = -1
+sendMessages = true
+# 用份數（backupChainsToKeep）控制保留，容量上限俾大啲唔好頂住
+maxDiskSize = "200 GB"
+# 備份去 Google Drive 資料夾「Minecraft world backup」
+# 你部 server 電腦已確認路徑係 G:\My Drive\Minecraft world backup，唔使改；
+# 之後如果改咗 Drive 磁碟代號，先至跟住改呢度
+outputPath = "G:/My Drive/Minecraft world backup"
+backupFormat = "ZIP"
+preCopy = true
+noPlayerBackups = true
+createSubDirs = true

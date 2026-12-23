@@ -1,0 +1,125 @@
+NoHackMC P1-7 + P1-12 設定 (2026-12-18)
+=====================================
+已上傳 Drive Server Side:
+- LuckPerms-Fabric-5.5.85.jar        environment=server (純 server, AutoModpack 唔應同步 client; 仍建議 exclude 保險)
+- flan-26.3-1.12.9-fabric.jar       environment=*   (要 AutoModpack exclude, 唔好同步 client)
+- ScalableLux-fabric-mc26.3-0.3.0-alpha.0.7-all.jar  environment=* (要 AutoModpack exclude, 只裝 server)
+注意: Flan 1.12.9 / ScalableLux alpha.0.7 係 Modrinth 26.3 Fabric 最新版, 新過決策文件寫嘅 1.12.8 / alpha.0.6。
+依賴: LuckPerms 內置 fabric-permissions-api 0.7.0 (nested jar), 唔使另外裝; Drive Server Side 冇舊 fabric-permissions-api, 無衝突。
+Flan 需要 fabric-api >=0.160.6+26.3 (現有 0.169.4 OK)。ScalableLux 需要 fabricloader >=0.19.5, breaks phosphor (冇裝)。
+LuckPerms 首次開服會自己上網下載 library (adventure/caffeine/h2 等) 入 mods/luckperms/libs/; server 要有外網, 第一次開耐少少係正常。
+
+安裝: 三個 jar 入 server mods/, AutoModpack exclude 上面三個 (尤其 Flan/ScalableLux environment=*), 全 restart。
+
+------------------------------------------------------------
+1) LuckPerms 分組 (喺 server console 或 op 帳號逐行打)
+------------------------------------------------------------
+lp creategroup helper
+lp creategroup admin
+lp group helper parent add default
+lp group admin parent add helper
+lp group admin parent add default
+
+# default: 玩家自助 claim (node 已由 Flan jar 核實)
+lp group default permission set flan.claim.create true
+lp group default permission set flan.command.menu true
+lp group default permission set flan.command.info true
+lp group default permission set flan.command.list true
+lp group default permission set flan.command.trapped true
+lp group default permission set flan.command.name true
+lp group default permission set flan.command.delete true
+lp group default permission set flan.command.permission true
+lp group default permission set flan.command.group true
+lp group default permission set flan.command.home true
+lp group default permission set flan.command.teleport true
+# claimblocks 上限: Flan config (config/flan/flan_config.json, 首次開服生成; 實測預設 startingBlocks=500, maxClaimBlocks=5000, ticksForNextBlock=600, maxClaims=-1)
+# 建議 startingBlocks=10000, maxClaimBlocks=100000, maxClaims=5 (數值 Cheng 自定)
+# 亦可用 node 封頂 (jar 核實存在, 格式未核實, 用之前先 lp verbose / 試一個帳號):
+# lp group default permission set flan.claim.blocks.max.100000 true   [未核實格式]
+
+# helper: 查嘢/救援, 冇 op/gamemode/give/tp (以下 Flan node 已核實)
+lp group helper permission set flan.command.list.all true
+lp group helper permission set flan.command.trapped true
+lp group helper permission set flan.command.admin.list true
+# spark 查看 (spark jar 核實用 spark.<指令> 格式 + spark.all; 以下逐個 node 名未逐一核實):
+lp group helper permission set spark.tps true
+lp group helper permission set spark.mspt true
+lp group helper permission set spark.health true
+lp group helper permission set spark.ping true
+# Chunky: jar 核實只有單一 node chunky.command (全有或全無, 包括 trim/start 等危險子指令),
+# 冇分 progress/view node。所以預設唔畀 helper; Cheng 接受風險先取消下面註解:
+# lp group helper permission set chunky.command true
+# anticheat: /nhac inspect|lookup|status 喺 jar 入面搵唔到 permission node, 疑似只認 op 等級 [未核實];
+# 畀咗下面 node 都可能無效, helper 要用 nhac 可能仍要 op 或改 code:
+# lp group helper permission set nohack.anticheat.inspect true   [未核實, 疑似無效]
+
+# admin: Flan 管理 + bypass (node 已核實)
+lp group admin permission set flan.claim.admin.create true
+lp group admin permission set flan.command.bypass.claim true
+lp group admin permission set flan.command.admin.claim true
+lp group admin permission set flan.command.admin.delete true
+lp group admin permission set flan.command.admin.give true
+lp group admin permission set flan.command.reload true
+lp group admin permission set flan.command.claim.ignore true
+# Xaero 強制 profile (P1-3, node 來自決策文件查證, 未由 jar 核實):
+lp group admin permission set xaero.minimap.enforced_server_profile true   [未核實]
+# 備份: SimpleBackups jar 搵唔到 permission node (疑似 op level 2), /nohackbackup 維持 owner-only;
+# admin 組唔畀 op 就觸發唔到備份 [未核實 node, 唔好亂畀]
+# anticheat rollback 同上, 疑似 op-only [未核實]
+
+# 加人 (換 <player>):
+lp user <player> parent add helper
+lp user <player> parent add admin
+# 收返幫手 op (建好組+實測後先做): deop <player>
+# Cheng 本人保留 op 4。
+
+------------------------------------------------------------
+2) Flan admin claim: spawn + casino/跑道
+------------------------------------------------------------
+工具係金鋤 golden hoe (唔係金鏟; jar 核實 GOLDEN_HOE), 或用指令圈。
+步驟 (Cheng 用 op 帳號):
+a) 站喺要保護範圍一角記低座標, 再去對角記低; 或者金鋤左鍵點一角, 右鍵點對角。
+b) 指令圈法 (語法由 jar lang 核實):
+   /flan add <from> <to>          例: /flan add 100 64 100 200 120 200   [座標格式以遊戲內 tab 補完為準]
+   企喺 claim 入面轉 admin claim:
+   /flan setAdminClaim true
+   /flan name spawn               (casino 用 /flan name casino)
+   /flan listAdminClaims          (確認清單)
+c) 設定 global 權限 (企喺 claim 入面; 語法: /flan permission global <permission> <true|false|default>,
+   permission 名由 jar lang 核實, 格式可能要 flan: 前綴, 以 tab 補完為準):
+   /flan permission global flan:break false
+   /flan permission global flan:place false
+   /flan permission global flan:open_container false
+   /flan permission global flan:hurt_player false
+   /flan permission global flan:explosions false
+   /flan permission global flan:interact_block true
+   /flan permission global flan:can_stay true
+   /flan permission global flan:door true
+   /flan permission global flan:button_lever true
+   /flan permission global flan:pressure_plate true
+   亦可用 /flan menu 開 GUI 逐項撳 (推薦, 唔使記名)。
+   注意: interact_block=true 先准撳 casino 方塊落注; open_container=false 擋開箱。
+   若落注被擋, 檢查 casino 方塊係咪被當 container, 必要時用 ignoreList:
+   /flan ignoreList add flan:block_use <casino方塊id>   [語法由 lang 核實, id 要實測]
+d) spawn 同 casino/跑道各做一次; VIP 區可做 subclaim 或獨立 admin claim。
+
+實測清單:
+[ ] 普通玩家 (default 組, 非 op) 喺 spawn/casino 拆唔到方塊、放唔到、開唔到箱
+[ ] 普通玩家行得入、撳到 casino 落注、睇到賽馬, PvP 打唔到人, TNT/爆炸唔破壞
+[ ] 普通玩家自己圈到 claim (金鋤), 超過 claimblocks 圈唔到
+[ ] helper 用到 /flan list <player>、/flan trapped、/spark tps; 用唔到 /gamemode /give /tp (顯示無權限)
+[ ] admin 用到 /flan bypass 忽略 claim; helper 用唔到 bypass
+[ ] deop 幫手之後再測一次上面全部
+
+------------------------------------------------------------
+3) ScalableLux (P1-12)
+------------------------------------------------------------
+- 只裝 server, AutoModpack exclude, 唔好同步 client (environment=*)。
+- 排喺 Chunky 擴 3000 之前單獨加, 唔好同其他新 mod 同日加 (今次同 LP/Flan 一齊入 Drive,
+  建議實際開服分開: 先 LP+Flan 穩定, 再加 ScalableLux 觀察; 或者一次過加但出事要逐個排查)。
+- spark A/B: 加之前同加之後各做一次, 同一時段/人數:
+  /spark tps        記 MSPT (mean)
+  /spark health     記 CPU/memory
+  Chunky 細範圍試生成 (例半徑 500 新區域) 計時對比; 探索新 chunk 睇有冇光照錯誤/黑影。
+- 觀察 1-2 日 log 有冇 lighting 相關 error。
+- Rollback: 停服, 刪 ScalableLux jar, 重開; 光照會自動重算, 唔改 worldgen 內容, 可逆。

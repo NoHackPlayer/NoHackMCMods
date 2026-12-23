@@ -1,0 +1,85 @@
+# AntiXray full example (Drex 1.4.17 defaults preserved + P1-5 additions)
+# 先同你 server 實際 config/antixray.toml 對照, 唔好盲目覆蓋你改過嘅設定。
+# 保留: overworld engineMode=2, "#c:ores", raw ore blocks, 8 個 randomoredrop 礦,
+#       "!#antixray:hidden_only_ores", replacementBlocks 原封不動;
+#       the_nether engineMode=1 原有 5 項。
+# 新增: TechReborn 高價值礦明文 (雙保險) + #c:ores 漏嘅 4 個 deepslate 變體
+#       + the_nether 加 tconstruct_core:cobalt_ore。
+# ardite_ore 唔存在 (只有 texture), 冇加。
+
+# Default values
+enabled = false
+usePermission = false
+
+# World specific values
+[overworld]
+enabled = true
+engineMode = 2
+maxBlockHeight = 256
+updateRadius = 2
+lavaObscures = false
+hiddenBlocks = [
+  "#c:ores",
+  "raw_copper_block",
+  "raw_iron_block",
+  "raw_gold_block",
+  "randomoredrop:tin_ore",
+  "randomoredrop:deepslate_tin_ore",
+  "randomoredrop:silver_ore",
+  "randomoredrop:deepslate_silver_ore",
+  "randomoredrop:titanium_ore",
+  "randomoredrop:deepslate_titanium_ore",
+  "randomoredrop:tungsten_ore",
+  "randomoredrop:deepslate_tungsten_ore",
+  "techreborn:iridium_ore",
+  "techreborn:deepslate_iridium_ore",
+  "techreborn:tungsten_ore",
+  "techreborn:deepslate_tungsten_ore",
+  "techreborn:uranium_ore",
+  "techreborn:deepslate_uranium_ore",
+  "techreborn:ruby_ore",
+  "techreborn:deepslate_ruby_ore",
+  "techreborn:sapphire_ore",
+  "techreborn:deepslate_sapphire_ore",
+  "techreborn:peridot_ore",
+  "techreborn:deepslate_peridot_ore",
+  "techreborn:deepslate_cinnabar_ore",
+  "techreborn:deepslate_pyrite_ore",
+  "techreborn:deepslate_sodalite_ore",
+  "techreborn:deepslate_sphalerite_ore",
+  "!#antixray:hidden_only_ores"
+]
+replacementBlocks = [
+  "#antixray:hidden_only_ores",
+  "stone",
+  "deepslate",
+  "andesite",
+  "calcite",
+  "diorite",
+  "dirt",
+  "granite",
+  "gravel",
+  "sand",
+  "tuff",
+  "mossy_cobblestone",
+  "obsidian",
+  "clay",
+  "amethyst_block",
+  "budding_amethyst",
+  "chest"
+]
+
+[the_nether]
+enabled = true
+engineMode = 1
+maxBlockHeight = 128
+updateRadius = 2
+lavaObscures = true
+hiddenBlocks = [
+  "ancient_debris",
+  "nether_quartz_ore",
+  "nether_gold_ore",
+  "gold_block",
+  "gilded_blackstone",
+  "tconstruct_core:cobalt_ore"
+]

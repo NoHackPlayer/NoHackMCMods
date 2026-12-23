@@ -1,0 +1,45 @@
+# AntiXray (Drex 1.4.17) 礦清單補充 — P1-5
+# ============================================================
+# 先 check 你 server 上實際 config/antixray.toml:
+#   [overworld] hiddenBlocks 有冇保留 "#c:ores" + 8 個 randomoredrop 礦,
+#   engineMode=2; [the_nether] engineMode=1。
+# 有保留嘅話 mod 礦大體已覆蓋, 下面只係補漏/雙保險, 唔使開
+# anticheat 嘅 autoSyncAntiXrayModOres。
+#
+# 核實紀錄 (2026-12-18, 由 jar 查證):
+# - TechReborn 6.2.2: 下面 12 個 id 全部存在 (lang block.techreborn.*)。
+#   大部分已入 #c:ores tag; 明文列出係雙保險 (tag 失效都仲藏到)。
+#   #c:ores 漏咗嘅 deepslate 變體亦一併補: deepslate_cinnabar_ore /
+#   deepslate_pyrite_ore / deepslate_sodalite_ore / deepslate_sphalerite_ore
+#   (同樣已核實存在)。
+# - TConstruct 2.1.1 (tconstruct_core): cobalt_ore 已核實存在, worldgen
+#   替換 netherrack = 地獄礦, 已入 #c:ores 但 [the_nether] 清單冇 #c:ores,
+#   所以要明文加去 the_nether。
+# - ardite_ore: jar 入面只有 texture, 冇呢個 block (冇 lang/loot/blockstate),
+#   唔好加, 加咗可能令 AntiXray 報 invalid block。
+# - randomoredrop 7.9.1: tin/silver/titanium/tungsten 連 deepslate 版 8 個已核實。
+#
+# 用法: 將下面條目加入你現有 antixray.toml 對應 section 嘅 hiddenBlocks,
+# 或者直接用同資料夾嘅 antixray-full-example.toml 對照合併 (唔好盲目覆蓋,
+# 你可能改過其他設定)。改完重啟 server 生效。
+
+# --- 加入 [overworld] hiddenBlocks (TechReborn 高價值礦, 明文雙保險) ---
+#   "techreborn:iridium_ore",
+#   "techreborn:deepslate_iridium_ore",
+#   "techreborn:tungsten_ore",
+#   "techreborn:deepslate_tungsten_ore",
+#   "techreborn:uranium_ore",
+#   "techreborn:deepslate_uranium_ore",
+#   "techreborn:ruby_ore",
+#   "techreborn:deepslate_ruby_ore",
+#   "techreborn:sapphire_ore",
+#   "techreborn:deepslate_sapphire_ore",
+#   "techreborn:peridot_ore",
+#   "techreborn:deepslate_peridot_ore",
+#   "techreborn:deepslate_cinnabar_ore",
+#   "techreborn:deepslate_pyrite_ore",
+#   "techreborn:deepslate_sodalite_ore",
+#   "techreborn:deepslate_sphalerite_ore",
+
+# --- 加入 [the_nether] hiddenBlocks ---
+#   "tconstruct_core:cobalt_ore",

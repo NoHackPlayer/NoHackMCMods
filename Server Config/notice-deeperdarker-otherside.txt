@@ -1,0 +1,13 @@
+【公告】Otherside（Deeper and Darker）使用規則
+Otherside 只供探索同打 Boss，唔好喺入面起主要基地，亦唔好存放貴重物資。
+呢個 dimension 來自非官方 alpha 移植版，可能出現 chunk 損壞、入咗出唔返等問題，損失未必救得返。入去之前請確保貴重物品放返主世界。
+
+【公告】Otherside（Deeper and Darker）使用规则
+Otherside 只供探索和打 Boss，不要在里面建主要基地，也不要存放贵重物资。
+这个 dimension 来自非官方 alpha 移植版，可能出现 chunk 损坏、进去出不来等问题，损失未必能恢复。进去之前请确保贵重物品放回主世界。
+
+[Notice] Otherside (Deeper and Darker) rules
+The Otherside is for exploring and boss fights only. Do not build your main
+base there or store valuables in it. It comes from an unofficial alpha port
+and may suffer chunk corruption or trapping issues that cannot be recovered.
+Keep valuables in the Overworld before you go in.

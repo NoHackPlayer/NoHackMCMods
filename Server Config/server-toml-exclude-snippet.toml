@@ -1,0 +1,74 @@
+# NoHackMC — AutoModpack 5.0.0-rc.8 server-side exclude snippet (P1-13)
+#
+# WHERE: merge into the EXISTING <server root>/automodpack/server.toml
+#   - If the file already has a [modpack] table, do NOT paste a second
+#     [modpack] header (duplicate table = TOML syntax error, server stops
+#     on start). Replace/extend the existing `exclude = [...]` line inside
+#     that table instead, keeping any custom rules already there.
+#   - The first four entries are AutoModpack's factory defaults. A custom
+#     `exclude` list REPLACES the default list, so they must stay.
+#   - Patterns are case-sensitive globs matched against the path in the
+#     player's game folder (not mod ids, not regex). `*` stays inside one
+#     folder. Version wildcards are used on purpose so a jar update does
+#     not silently stop being excluded.
+#   - Excluded jars stay in the server's mods/ and keep loading server-side;
+#     they are only left out of the pack sent to players.
+#
+# After editing, in the server console:
+#   /automodpack config reload
+#   /automodpack generate preview   (check the left-out list)
+#   /automodpack generate           (publish; or just restart, generate-on-start is on by default)
+# No server restart is required for the exclude change itself.
+
+[modpack]
+exclude = [
+    # --- AutoModpack factory defaults (keep) ---
+    "**/.*",
+    "**/.*/**",
+    "**/*.{tmp,disabled,bak}",
+    "kubejs/server_scripts/**",
+    # --- P1-13: server tools, env="*" so METADATA auto-exclude misses them (14.9 MB/player) ---
+    "mods/Chunky-Fabric-*.jar",
+    "mods/spark-*-fabric.jar",
+    "mods/simplebackups-fabric-*.jar",
+    # --- Same class, verified server-only in practice (+1.0 MB/player) ---
+    # AntiXray (Drex): chunk-packet obfuscation runs on the server; no client mixins.
+    "mods/antixray-fabric*.jar",
+    # ServerCore: all mixins target MinecraftServer/ServerLevel; no client mixins.
+    "mods/servercore-fabric-*.jar",
+    # --- P1-all (2026-12-18): server-only tools, env="*" assumed ---
+    # LuckPerms: permissions backend, nothing for clients to run.
+    "mods/LuckPerms-Fabric-*.jar",
+    # Flan: pure server-side claims (both casings; patterns are case-sensitive).
+    "mods/flan-*.jar",
+    "mods/Flan-*.jar",
+    # ScalableLux: server lighting engine; clients keep vanilla/Sodium lighting.
+    "mods/ScalableLux-*.jar",
+    # --- 2026-12-19: explicit server-only & worldgen/config excludes ---
+    "mods/deluxetitles-*.jar",
+    "mods/discordbridge-*.jar",
+    "mods/nohack-backup-scheduler-*.jar",
+    "mods/nohack-integrations-*.jar",
+    "mods/antilagguard-*.jar",
+    "mods/c2me-*.jar",
+    "mods/netherportalfix-*.jar",
+    "mods/NoChatReports-*.jar",
+    "mods/Explorify-*.jar",
+    "mods/t_and_t-*.jar",
+    "mods/cristellib-*.jar",
+    "mods/MoogsEndStructures-*.jar",
+    "mods/MoogsStructureLib-*.jar",
+    "mods/artifacts-balanced-config-*.jar",
+]
+
+# Deliberately NOT excluded:
+#   nohack-anticheat-fabric-26.3-1.1.8.jar
+#     -> keep syncing (do not exclude).
+#   lithium / ferritecore / krypton
+#     -> keep: real client-side benefit (logic/memory/network), ~1.27 MB total.
+#   xaerominimap-fabric-26.3-26.6.3+nohack.1.jar, xaeroworldmap-fabric-26.3-1.47.3+nohack.1.jar
+#     -> DO NOT exclude (P1-3): the same jars now sit in server mods/ for
+#        server-enforced settings, but they ARE the players' minimap/world
+#        map. Excluding them would stop new players receiving Xaero at all.
+#        environment="*" on both (verified in fabric.mod.json), so METADATA
+#        auto-exclude correctly leaves them in the client pack.

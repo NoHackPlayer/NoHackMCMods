@@ -1,0 +1,42 @@
+NoHack AntiCheat 1.1.8 — server config 更新說明 (P1-4 + P1-5 第一步)
+====================================================================
+
+安裝: nohack-anticheat-fabric-26.3-1.1.8.jar 入 server mods/ (AutoModpack 同步 client),
+      刪走 1.1.7, client+server 全重啟。
+
+重要: 你 server 上現有 config/nohack-anticheat.json 嘅數值會覆蓋 1.1.8 新 defaults。
+即係收緊咗嘅數值唔會自動生效, 要手動改下面 7 個值 (或者刪走成個 config 檔
+等佢用新 defaults 重新生成, 但咁會冇咗你改過嘅其他設定, 例如 webhook)。
+
+1) 手動改現有 config/nohack-anticheat.json 呢 7 個值 (P1-5 第一步, pullback 保持 false):
+  "maxIllegalAirTicks": 55,          (原 70)
+  "speedToleranceMultiplier": 1.40,  (原 1.75)
+  "singleTickBlinkBlocks": 10.0,     (原 14.0) 註: 1.1.7 code 其實冇用呢個值, 改咗暫時無實際效果
+  "reachLatencyBonus": 1.2,          (原 2.0)
+  "maxMeleeCps": 16,                 (原 20)
+  "xrayMinRareOres": 15,             (原 18)
+  "xrayMinOreToStoneRatio": 0.18,    (原 0.22)
+  "pullbackOnMovementViolation": false   (保持關, 唔好改)
+
+2) EconomyGuard 凍結 (P1-4) 新設定: 1.1.8 第一次開服會自動將下面新欄位寫入
+   config/nohack-anticheat.json, 預設即開 (economyFreezeEnabled=true):
+  "economyLogThresholdCoins": 50000,
+  "economyAlertThresholdCoins": 250000,
+  "economyFreezeEnabled": true,
+  "economyFreezeThresholdCoins": 1000000,
+  "economyFreezeUnknownThresholdCoins": 250000,
+  "economyFreezeExemptSources": ["CASINO","MARKET_AUCTION","PLAYER_TRANSFER","STOCK_MARKET","ADMIN_CMD"],
+  "economyFreezeSources": ["UNKNOWN","SYSTEM_SELL","POKEMON_SELL"]
+
+   規則 (10 分鐘窗口, 淨增):
+   - >=50,000 任何來源: 只落 log (連 caller)
+   - >=250,000 任何來源: 報警
+   - >=1,000,000 且來源 UNKNOWN/SYSTEM_SELL/POKEMON_SELL, 或 UNKNOWN >=250,000:
+     凍結「超出部分」入託管 (即時由結餘扣走, 唔可以使/轉出/提幣)
+   - CASINO/MARKET_AUCTION/PLAYER_TRANSFER/STOCK_MARKET/ADMIN_CMD 永不自動凍結, 只報警
+   託管紀錄: config/nohack-anticheat/economy_escrow.json (重啟保留)
+   查託管:   /nhac econ list
+   放行:     /nhac econ release <玩家>   (離線玩家都得, 存返入結餘)
+   改完 config 後: /nhac reload 或重啟。
+
+3) 觀察一星期報警 log 先考慮第二步 (pullback + speedTolerance 1.25), 唔好一次過收太緊。
